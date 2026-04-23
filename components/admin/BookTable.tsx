@@ -48,7 +48,7 @@ export const BookTable = ({ books, onDeleteOne, onDeleteMany }: BookTableProps) 
 
   const categoryMap = useMemo(() => {
     return new Map(categoryService.getAllCategories().map((category) => [category.id, category.name]));
-  }, [books]);
+  }, []);
 
   const filteredBooks = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Category } from '@/types';
 import { categoryService } from '@/services/categoryService';
@@ -19,7 +19,7 @@ interface FilterSidebarProps {
 export const FilterSidebar = ({ onClose, className }: FilterSidebarProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories] = useState<Category[]>(() => categoryService.getAllCategories());
   
   // State for filters
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
@@ -28,10 +28,6 @@ export const FilterSidebar = ({ onClose, className }: FilterSidebarProps) => {
   const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') || '');
   const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
   const [inStockOnly, setInStockOnly] = useState(searchParams.get('inStock') === 'true');
-
-  useEffect(() => {
-    setCategories(categoryService.getAllCategories());
-  }, []);
 
   const handleCategoryChange = (categoryId: string) => {
     setSelectedCategories(prev => 

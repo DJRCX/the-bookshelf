@@ -8,7 +8,6 @@ import { checkoutSchema, CheckoutSchema } from '@/lib/validators';
 import { useCartStore } from '@/stores/cartStore';
 import { useAuthStore } from '@/stores/authStore';
 import { orderService } from '@/services/orderService';
-import { customerService } from '@/services/customerService';
 import { formatPrice } from '@/lib/utils';
 import { DELIVERY_FEE } from '@/lib/constants';
 import { Button } from '@/components/ui/button';
@@ -57,8 +56,7 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
     
     try {
-      // 1. If user is logged in, ensure customer exists/updated (already simplified for local storage)
-      let customerId = user?.id || 'guest_' + Date.now();
+      const customerId = user?.id || `guest_${values.customerInfo.email.toLowerCase().trim()}`;
       
       // 2. Create order
       const order = orderService.createOrder({
@@ -84,7 +82,7 @@ export default function CheckoutPage() {
       } else {
         toast.error('Failed to place order. Please check stock availability.');
       }
-    } catch (error) {
+    } catch {
       toast.error('Something went wrong. Please try again.');
     } finally {
       setIsSubmitting(false);

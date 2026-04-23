@@ -4,7 +4,7 @@ import { AdminSidebar } from '@/components/admin/AdminSidebar';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { useAuthStore } from '@/stores/authStore';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { authService } from '@/services/authService';
 
@@ -15,10 +15,9 @@ export default function AdminLayout({
 }) {
   const { isAdmin, setAdmin } = useAuthStore();
   const router = useRouter();
-  const [isReady, setIsReady] = useState(false);
+  const hasSession = isAdmin || authService.isAdminLoggedIn();
 
   useEffect(() => {
-    const hasSession = isAdmin || authService.isAdminLoggedIn();
     if (!hasSession) {
       router.push('/admin/login');
       return;
@@ -26,10 +25,9 @@ export default function AdminLayout({
     if (!isAdmin) {
       setAdmin(true);
     }
-    setIsReady(true);
-  }, [isAdmin, router, setAdmin]);
+  }, [hasSession, isAdmin, router, setAdmin]);
 
-  if (!isReady) return <div className="h-screen flex items-center justify-center"><LoadingSpinner size={40} /></div>;
+  if (!hasSession) return <div className="h-screen flex items-center justify-center"><LoadingSpinner size={40} /></div>;
 
   return (
     <div className="flex h-screen overflow-hidden bg-stone-100">

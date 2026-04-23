@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 import { Order, OrderStatus } from '@/types';
 import { orderService } from '@/services/orderService';
@@ -11,19 +11,11 @@ import { toast } from 'sonner';
 
 export default function AdminOrderDetailsPage() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
-  const [order, setOrder] = useState<Order | null>(null);
+  const [order, setOrder] = useState<Order | null>(() => {
+    if (!id) return null;
+    return orderService.getOrderById(id) || null;
+  });
   const [isSaving, setIsSaving] = useState(false);
-
-  useEffect(() => {
-    const foundOrder = orderService.getOrderById(id);
-    if (!foundOrder) {
-      toast.error('Order not found');
-      router.push('/admin/orders');
-      return;
-    }
-    setOrder(foundOrder);
-  }, [id, router]);
 
   const handleUpdateStatus = (status: OrderStatus) => {
     if (!order) return;
@@ -39,7 +31,17 @@ export default function AdminOrderDetailsPage() {
     toast.success('Order status updated');
   };
 
-  if (!order) return null;
+  if (!order) {
+    return (
+      <div className="space-y-4 p-2">
+        <p className="text-sm text-muted-foreground">Order not found.</p>
+        <Link href="/admin/orders" className="inline-flex items-center text-sm text-primary-900 hover:underline">
+          <ChevronLeft size={16} className="mr-1" />
+          Back to Orders
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -54,7 +56,7 @@ export default function AdminOrderDetailsPage() {
         <h1 className="font-serif text-3xl font-semibold">Order Details</h1>
       </div>
 
-      <OrderDetails order={order} isSaving={isSaving} onUpdateStatus={handleUpdateStatus} />
+      <OrderDetails key={`${order.id}-${order.updatedAt}`} order={order} isSaving={isSaving} onUpdateStatus={handleUpdateStatus} />
     </div>
   );
 }

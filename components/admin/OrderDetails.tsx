@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Order, OrderStatus } from '@/types';
 import { ORDER_STATUSES } from '@/lib/constants';
 import { formatDate, formatPrice } from '@/lib/utils';
@@ -30,10 +30,6 @@ interface OrderDetailsProps {
 
 export const OrderDetails = ({ order, isSaving, onUpdateStatus }: OrderDetailsProps) => {
   const [status, setStatus] = useState<OrderStatus>(order.status);
-
-  useEffect(() => {
-    setStatus(order.status);
-  }, [order.status]);
 
   const statusChanged = status !== order.status;
 

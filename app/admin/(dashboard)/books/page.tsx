@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { bookService } from '@/services/bookService';
 import { Book } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -10,15 +10,7 @@ import Link from 'next/link';
 import { BookTable } from '@/components/admin/BookTable';
 
 export default function AdminBooksPage() {
-  const [books, setBooks] = useState<Book[]>([]);
-
-  useEffect(() => {
-    loadBooks();
-  }, []);
-
-  const loadBooks = () => {
-    setBooks(bookService.getAllBooks());
-  };
+  const [books, setBooks] = useState<Book[]>(() => bookService.getAllBooks());
 
   const handleDeleteOne = (id: string) => {
     const deleted = bookService.deleteBook(id);
@@ -27,7 +19,7 @@ export default function AdminBooksPage() {
       return;
     }
     toast.success('Book deleted successfully');
-    loadBooks();
+    setBooks(bookService.getAllBooks());
   };
 
   const handleDeleteMany = (ids: string[]) => {
@@ -39,7 +31,7 @@ export default function AdminBooksPage() {
       return;
     }
     toast.success(`${deletedCount} book${deletedCount > 1 ? 's' : ''} deleted`);
-    loadBooks();
+    setBooks(bookService.getAllBooks());
   };
 
   return (

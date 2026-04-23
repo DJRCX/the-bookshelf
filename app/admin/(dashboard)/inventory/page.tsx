@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { Book } from '@/types';
 import { bookService } from '@/services/bookService';
@@ -24,21 +24,14 @@ const getStatusFromQuantity = (quantity: number): Book['status'] => {
 };
 
 export default function AdminInventoryPage() {
-  const [books, setBooks] = useState<Book[]>([]);
-  const [query, setQuery] = useState('');
-  const [draftQuantities, setDraftQuantities] = useState<Record<string, string>>({});
-
-  const loadBooks = () => {
-    const allBooks = bookService
+  const [books, setBooks] = useState<Book[]>(() =>
+    bookService
       .getAllBooks()
       .slice()
-      .sort((a, b) => a.stockQuantity - b.stockQuantity);
-    setBooks(allBooks);
-  };
-
-  useEffect(() => {
-    loadBooks();
-  }, []);
+      .sort((a, b) => a.stockQuantity - b.stockQuantity)
+  );
+  const [query, setQuery] = useState('');
+  const [draftQuantities, setDraftQuantities] = useState<Record<string, string>>({});
 
   const filteredBooks = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -71,7 +64,12 @@ export default function AdminInventoryPage() {
       delete next[book.id];
       return next;
     });
-    loadBooks();
+    setBooks(
+      bookService
+        .getAllBooks()
+        .slice()
+        .sort((a, b) => a.stockQuantity - b.stockQuantity)
+    );
   };
 
   return (

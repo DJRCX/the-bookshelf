@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { BookForm } from '@/components/admin/BookForm';
 import { bookService } from '@/services/bookService';
@@ -13,22 +13,17 @@ import Link from 'next/link';
 export default function EditBookPage() {
   const { id } = useParams();
   const router = useRouter();
-  const [book, setBook] = useState<Book | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const foundBook = bookService.getBookById(id as string);
-    if (foundBook) {
-      setBook(foundBook);
-    } else {
-      toast.error('Book not found');
-      router.push('/admin/books');
-    }
-    setIsLoading(false);
-  }, [id, router]);
+  const book = useMemo<Book | null>(() => {
+    if (!id) return null;
+    return bookService.getBookById(String(id)) || null;
+  }, [id]);
 
   const onSubmit = (values: BookSchema) => {
-    const success = bookService.updateBook(id as string, values);
+    if (!id) {
+      toast.error('Invalid book id');
+      return;
+    }
+    const success = bookService.updateBook(String(id), values);
     if (success) {
       toast.success('Book updated successfully');
       router.push('/admin/books');
@@ -37,8 +32,16 @@ export default function EditBookPage() {
     }
   };
 
-  if (isLoading) return <div className="p-8 text-center">Loading...</div>;
-  if (!book) return null;
+  if (!book) {
+    return (
+      <div className="p-8 text-center space-y-4">
+        <p className="text-muted-foreground">Book not found.</p>
+        <Link href="/admin/books" className="text-primary-900 underline-offset-4 hover:underline">
+          Back to Books
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-5xl mx-auto space-y-8">

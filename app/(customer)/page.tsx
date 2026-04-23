@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Truck, ShieldCheck, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { LucideIcon } from 'lucide-react';
 
 export default function HomePage() {
   const [featuredBooks, setFeaturedBooks] = useState<Book[]>([]);
@@ -126,7 +127,7 @@ export default function HomePage() {
   );
 }
 
-function FeatureCard({ icon: Icon, title, description }: { icon: any, title: string, description: string }) {
+function FeatureCard({ icon: Icon, title, description }: { icon: LucideIcon; title: string; description: string }) {
   return (
     <motion.div 
       whileHover={{ y: -5 }}

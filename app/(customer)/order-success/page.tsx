@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, Suspense } from 'react';
+import { useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { orderService } from '@/services/orderService';
 import { Order } from '@/types';
@@ -8,23 +8,15 @@ import { CheckCircle2, Package, Calendar, MapPin, ArrowRight } from 'lucide-reac
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { formatPrice, formatDate } from '@/lib/utils';
-import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 
 function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
-  const [order, setOrder] = useState<Order | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    if (id) {
-      const foundOrder = orderService.getOrderById(id);
-      setOrder(foundOrder || null);
-    }
-    setIsLoading(false);
+  const order = useMemo<Order | null>(() => {
+    if (!id) return null;
+    return orderService.getOrderById(id) || null;
   }, [id]);
 
-  if (isLoading) return <div className="py-20"><LoadingSpinner size={40} /></div>;
   if (!order) return <div className="container py-20 text-center">Order not found.</div>;
 
   return (
@@ -36,7 +28,7 @@ function OrderSuccessContent() {
         <h1 className="text-4xl font-bold font-serif">Thank you for your order!</h1>
         <p className="text-muted-foreground">
           Your order <span className="font-bold text-primary-900">#{order.orderNumber}</span> has been placed successfully. 
-          We'll send you an email confirmation shortly.
+          We will send you an email confirmation shortly.
         </p>
       </div>
 

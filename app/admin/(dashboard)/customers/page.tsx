@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Customer, Order } from '@/types';
 import { customerService } from '@/services/customerService';
 import { orderService } from '@/services/orderService';
@@ -25,15 +25,10 @@ import {
 import { Eye, Search } from 'lucide-react';
 
 export default function AdminCustomersPage() {
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [customers] = useState<Customer[]>(() => customerService.getAllCustomers());
+  const [orders] = useState<Order[]>(() => orderService.getAllOrders());
   const [query, setQuery] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
-
-  useEffect(() => {
-    setCustomers(customerService.getAllCustomers());
-    setOrders(orderService.getAllOrders());
-  }, []);
 
   const filteredCustomers = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();

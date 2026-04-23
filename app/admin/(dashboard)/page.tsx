@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { StatCard } from '@/components/admin/StatCard';
 import { OrderTable } from '@/components/admin/OrderTable';
@@ -8,7 +8,7 @@ import { RevenueChart } from '@/components/admin/RevenueChart';
 import { orderService } from '@/services/orderService';
 import { bookService } from '@/services/bookService';
 import { customerService } from '@/services/customerService';
-import { Order, OrderStatus } from '@/types';
+import { OrderStatus } from '@/types';
 import { 
   ShoppingBag, 
   Users, 
@@ -20,38 +20,28 @@ import { toast } from 'sonner';
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const [allOrders, setAllOrders] = useState<Order[]>([]);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [stats, setStats] = useState({
-    totalRevenue: 0,
-    totalOrders: 0,
-    totalCustomers: 0,
-    totalBooks: 0,
-    lowStock: 0,
-  });
-
-  useEffect(() => {
-    const allOrders = orderService.getAllOrders();
-    const allBooks = bookService.getAllBooks();
-    const allCustomers = customerService.getAllCustomers();
-    
-    setAllOrders(allOrders);
-    setOrders(allOrders.slice(0, 5)); // Recent 5 orders
-    
-    setStats({
+  const [allOrders, setAllOrders] = useState(() => orderService.getAllOrders());
+  const allBooks = useMemo(() => bookService.getAllBooks(), []);
+  const allCustomers = useMemo(() => customerService.getAllCustomers(), []);
+  const orders = useMemo(() => allOrders.slice(0, 5), [allOrders]);
+  const stats = useMemo(
+    () => ({
       totalRevenue: allOrders.reduce((acc, curr) => acc + curr.total, 0),
       totalOrders: allOrders.length,
       totalCustomers: allCustomers.length,
       totalBooks: allBooks.length,
-      lowStock: allBooks.filter(b => b.stockQuantity < 5).length,
-    });
-  }, []);
+      lowStock: allBooks.filter((b) => b.stockQuantity < 5).length,
+    }),
+    [allBooks, allCustomers, allOrders]
+  );
 
   const handleUpdateStatus = (id: string, status: OrderStatus) => {
-    orderService.updateOrderStatus(id, status);
-    const updatedOrders = orderService.getAllOrders();
-    setAllOrders(updatedOrders);
-    setOrders(updatedOrders.slice(0, 5));
+    const updated = orderService.updateOrderStatus(id, status);
+    if (!updated) {
+      toast.error('Failed to update order status');
+      return;
+    }
+    setAllOrders(orderService.getAllOrders());
     toast.success('Order status updated');
   };
 
@@ -111,10 +101,10 @@ export default function AdminDashboard() {
               <div className="w-full bg-stone-100 rounded-full h-2 overflow-hidden">
                 <div 
                   className="bg-green-500 h-full rounded-full" 
-                  style={{ width: `${((stats.totalBooks - stats.lowStock) / stats.totalBooks) * 100}%` }}
-                />
-              </div>
-            </div>
+                   style={{ width: `${stats.totalBooks > 0 ? ((stats.totalBooks - stats.lowStock) / stats.totalBooks) * 100 : 0}%` }}
+                 />
+               </div>
+             </div>
           </div>
         </div>
       </div>

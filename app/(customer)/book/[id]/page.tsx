@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
+import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import { bookService } from '@/services/bookService';
 import { categoryService } from '@/services/categoryService';
@@ -25,33 +25,24 @@ import { toast } from 'sonner';
 
 export default function BookDetailsPage() {
   const { id } = useParams();
-  const router = useRouter();
-  const [book, setBook] = useState<Book | null>(null);
-  const [category, setCategory] = useState<Category | null>(null);
-  const [relatedBooks, setRelatedBooks] = useState<Book[]>([]);
+  const book = useMemo<Book | null>(() => {
+    if (!id) return null;
+    return bookService.getBookById(String(id)) || null;
+  }, [id]);
+  const category = useMemo<Category | null>(() => {
+    if (!book) return null;
+    return categoryService.getCategoryById(book.categoryId) || null;
+  }, [book]);
+  const relatedBooks = useMemo<Book[]>(() => {
+    if (!book) return [];
+    return bookService
+      .getAllBooks()
+      .filter((b) => b.categoryId === book.categoryId && b.id !== book.id)
+      .slice(0, 5);
+  }, [book]);
   const [quantity, setQuantity] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
   
   const addItem = useCartStore((state) => state.addItem);
-
-  useEffect(() => {
-    const foundBook = bookService.getBookById(id as string);
-    if (!foundBook) {
-      setIsLoading(false);
-      return;
-    }
-
-    setBook(foundBook);
-    setCategory(categoryService.getCategoryById(foundBook.categoryId) || null);
-    
-    // Get related books (same category)
-    const related = bookService.getAllBooks()
-      .filter(b => b.categoryId === foundBook.categoryId && b.id !== foundBook.id)
-      .slice(0, 5);
-    setRelatedBooks(related);
-    
-    setIsLoading(false);
-  }, [id]);
 
   const handleAddToCart = () => {
     if (!book) return;
@@ -66,7 +57,6 @@ export default function BookDetailsPage() {
     toast.success(`${book.title} added to cart`);
   };
 
-  if (isLoading) return <div className="container py-20 text-center">Loading book details...</div>;
   if (!book) return <div className="container py-20 text-center">Book not found.</div>;
 
   return (

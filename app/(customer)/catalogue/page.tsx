@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, Suspense } from 'react';
+import { useMemo, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { BookGrid } from '@/components/customer/BookGrid';
 import { FilterSidebar } from '@/components/customer/FilterSidebar';
@@ -8,7 +8,6 @@ import { SearchBar } from '@/components/customer/SearchBar';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { Pagination } from '@/components/shared/Pagination';
 import { bookService } from '@/services/bookService';
-import { Book } from '@/types';
 import { Button } from '@/components/ui/button';
 import { SlidersHorizontal, LayoutGrid, List } from 'lucide-react';
 import {
@@ -19,13 +18,12 @@ import {
 
 function CatalogueContent() {
   const searchParams = useSearchParams();
-  const [books, setBooks] = useState<Book[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const allBooks = useMemo(() => bookService.getAllBooks(), []);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
   // Filters from URL
   const query = searchParams.get('search') || '';
-  const categoryIds = searchParams.get('category')?.split(',') || [];
+  const categoryIds = useMemo(() => searchParams.get('category')?.split(',') || [], [searchParams]);
   const minPrice = searchParams.get('minPrice') ? parseFloat(searchParams.get('minPrice')!) : undefined;
   const maxPrice = searchParams.get('maxPrice') ? parseFloat(searchParams.get('maxPrice')!) : undefined;
   const inStock = searchParams.get('inStock') === 'true';
@@ -34,33 +32,24 @@ function CatalogueContent() {
   const page = searchParams.get('page') ? parseInt(searchParams.get('page')!) : 1;
   const limit = 15;
 
-  useEffect(() => {
-    setIsLoading(true);
-    // Simulate slight delay for UX
-    const timer = setTimeout(() => {
-      const allBooks = bookService.getAllBooks();
-      
-      // Apply filters manually since it's client-side
-      let filtered = allBooks.filter(book => {
-        const matchesSearch = !query || 
-          book.title.toLowerCase().includes(query.toLowerCase()) || 
-          book.author.toLowerCase().includes(query.toLowerCase()) ||
-          book.isbn.includes(query);
-        
-        const matchesCategory = categoryIds.length === 0 || categoryIds.includes(book.categoryId);
-        const matchesPrice = (!minPrice || book.price >= minPrice) && (!maxPrice || book.price <= maxPrice);
-        const matchesStock = !inStock || book.stockQuantity > 0;
-        const matchesFeatured = !featured || book.isFeatured;
-        const matchesBestseller = !bestseller || book.isBestSeller;
+  const books = useMemo(() => {
+    const normalizedQuery = query.toLowerCase();
+    return allBooks.filter((book) => {
+      const matchesSearch =
+        !query ||
+        book.title.toLowerCase().includes(normalizedQuery) ||
+        book.author.toLowerCase().includes(normalizedQuery) ||
+        book.isbn.includes(query);
 
-        return matchesSearch && matchesCategory && matchesPrice && matchesStock && matchesFeatured && matchesBestseller;
-      });
+      const matchesCategory = categoryIds.length === 0 || categoryIds.includes(book.categoryId);
+      const matchesPrice = (!minPrice || book.price >= minPrice) && (!maxPrice || book.price <= maxPrice);
+      const matchesStock = !inStock || book.stockQuantity > 0;
+      const matchesFeatured = !featured || book.isFeatured;
+      const matchesBestseller = !bestseller || book.isBestSeller;
 
-      setBooks(filtered);
-      setIsLoading(false);
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [query, searchParams, minPrice, maxPrice, inStock, featured, bestseller]);
+      return matchesSearch && matchesCategory && matchesPrice && matchesStock && matchesFeatured && matchesBestseller;
+    });
+  }, [allBooks, query, categoryIds, minPrice, maxPrice, inStock, featured, bestseller]);
 
   const totalPages = Math.ceil(books.length / limit);
   const paginatedBooks = books.slice((page - 1) * limit, page * limit);
@@ -120,7 +109,7 @@ function CatalogueContent() {
             </p>
           </div>
 
-          <BookGrid books={paginatedBooks} isLoading={isLoading} />
+          <BookGrid books={paginatedBooks} isLoading={false} />
           
           <Pagination 
             currentPage={page} 

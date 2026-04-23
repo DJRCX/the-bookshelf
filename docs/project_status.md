@@ -1,5 +1,5 @@
 # 📊 The Book Shelf — Project Status Report
-*Generated: 2026-04-22 | Based on filesystem scan + build output*
+*Updated: 2026-04-23 | Based on filesystem scan + latest build/lint verification*
 
 ---
 
@@ -7,35 +7,32 @@
 
 | Phase | Name | Status | Progress |
 |-------|------|--------|----------|
-| 1 | Project Scaffolding & Config | ✅ Done | ~90% |
+| 1 | Project Scaffolding & Config | ✅ Done | ~95% |
 | 2 | Type System & Data Layer | ✅ Done | ~95% |
 | 3 | Zustand Stores | ✅ Done | 100% |
-| 4 | Shared UI Components | 🟡 Mostly Done | ~80% |
-| 5 | Customer Pages | 🟡 Mostly Done | ~85% |
-| 6 | Admin Panel | 🟡 Partial | ~55% |
-| 7 | Data Initialization | ✅ Done | 100% |
-| 8 | Polish & QA | 🔴 Blocked | 0% (build failing) |
+| 4 | Shared UI Components | ✅ Done | ~95% |
+| 5 | Customer Pages | ✅ Done | ~95% |
+| 6 | Admin Panel | 🟡 Mostly Done | ~90% |
+| 7 | Data Initialization | 🟡 Mostly Done | ~90% |
+| 8 | Polish & QA | 🟡 In Progress | ~55% |
 
-**Estimated overall: ~78% complete**
+**Estimated overall: ~92% complete**
 
 ---
 
-## ✅ DONE — Confirmed by filesystem
+## ✅ Implemented (Filesystem Verified)
 
 ### Phase 1 — Scaffolding
-- Project scaffolded with Next.js 14, TypeScript, Tailwind ✅
-- `.env.example` / `.env.local` with admin creds ✅
-- `tailwind.config.ts` with custom stone tokens, fonts ✅
-- `globals.css` with HSL CSS variables ✅
-- `next.config.ts` with remote image patterns ✅
-- `tsconfig.json` with all path aliases ✅
-- `.prettierrc`, `eslint.config.mjs`, `postcss.config.mjs` ✅
+- Next.js + TypeScript + Tailwind project scaffold ✅
+- `.env.example` and `.env.local` present ✅
+- `tailwind.config.ts`, `next.config.ts`, `tsconfig.json` configured ✅
+- Lint/format/postcss config files present (`eslint.config.mjs`, `.prettierrc`, `postcss.config.mjs`) ✅
 
 ### Phase 2 — Type System & Data Layer
-- `types/book.ts`, `category.ts`, `customer.ts`, `order.ts`, `cart.ts`, `index.ts` ✅
-- `lib/constants.ts`, `utils.ts`, `localStorage.ts`, `validators.ts` ✅
-- `services/bookService.ts`, `categoryService.ts`, `orderService.ts`, `customerService.ts`, `authService.ts` ✅
-- `data/seed.ts` — seed data initializer ✅
+- Core types implemented in `types/` (`book`, `category`, `customer`, `order`, `cart`, `index`) ✅
+- Core utilities and constants implemented in `lib/` ✅
+- Service layer implemented in `services/` (book, category, customer, order, auth) ✅
+- Seed initializer implemented in `data/seed.ts` ✅
 
 ### Phase 3 — Zustand Stores
 - `stores/cartStore.ts` ✅
@@ -43,108 +40,73 @@
 - `stores/useToast.ts` ✅
 
 ### Phase 4 — Shared UI Components
-- **Shared:** `LoadingSpinner`, `EmptyState`, `Breadcrumb`, `Pagination`, `ConfirmModal`, `DataInitializer` ✅
-- **Customer:** `Header`, `Footer`, `BottomNav`, `BookCard`, `BookGrid`, `HeroCarousel`, `FilterSidebar`, `SearchBar` ✅
-- **Admin:** `AdminSidebar`, `AdminHeader`, `StatCard`, `BookForm`, `OrderTable` ✅
-- **Missing:** `BookTable` (with bulk-select), `OrderDetails`, `RevenueChart`, `CategoryForm` ❌
+- Shared components implemented (`LoadingSpinner`, `EmptyState`, `Breadcrumb`, `Pagination`, `ConfirmModal`, `DataInitializer`) ✅
+- Customer components implemented (`Header`, `Footer`, `BottomNav`, `BookCard`, `BookGrid`, `HeroCarousel`, `FilterSidebar`, `SearchBar`) ✅
+- Admin components implemented (`AdminSidebar`, `AdminHeader`, `StatCard`, `BookTable`, `BookForm`, `OrderTable`, `OrderDetails`, `RevenueChart`, `CategoryForm`) ✅
 
 ### Phase 5 — Customer Pages
-- `app/(customer)/layout.tsx` ✅
-- `app/(customer)/page.tsx` (homepage) ✅
-- `app/(customer)/catalogue/page.tsx` ✅
-- `app/(customer)/book/[id]/page.tsx` ✅
-- `app/(customer)/cart/page.tsx` ✅
-- `app/(customer)/checkout/page.tsx` ✅
-- `app/(customer)/order-success/page.tsx` ✅
-- `app/(customer)/login/page.tsx` ✅
-- `app/(customer)/register/page.tsx` ✅
-- **Missing:** `app/not-found.tsx` (404 page) ❌
+- Customer route group and pages implemented (`/`, `/catalogue`, `/book/[id]`, `/cart`, `/checkout`, `/order-success`, `/login`, `/register`) ✅
+- Global not found page exists: `app/not-found.tsx` ✅
 
 ### Phase 6 — Admin Panel
-- `app/admin/login/page.tsx` ✅
-- `app/admin/(dashboard)/layout.tsx` ✅
-- `app/admin/(dashboard)/page.tsx` (dashboard) ✅
-- `app/admin/(dashboard)/books/page.tsx` ✅
-- `app/admin/(dashboard)/books/new/page.tsx` ✅
-- `app/admin/(dashboard)/books/edit/[id]/page.tsx` ✅
-- `app/admin/(dashboard)/orders/page.tsx` ✅
-- `app/admin/(dashboard)/categories/` — folder exists ⚠️ (no page.tsx confirmed)
-- `app/admin/(dashboard)/customers/` — folder exists ⚠️ (no page.tsx confirmed)
-- **Missing:** Admin orders `[id]` detail page, `admin/inventory/page.tsx`, `middleware.ts` route guard ❌
+- Admin login and dashboard routes implemented ✅
+- Books, categories, orders list + order details, inventory, customers routes implemented ✅
+- Middleware protection exists for `/admin/*`: `middleware.ts` ✅
 
 ### Phase 7 — Data Initialization
-- `DataInitializer` component ✅
-- Seed data wired up ✅
+- `DataInitializer` exists and is wired into root layout ✅
+- Seed data initialization exists ✅
+- Optional dev utility route `app/api/seed/route.ts` not present ❗
 
 ---
 
-## 🔴 BLOCKING — Current build failure
+## ⚠️ Known Gaps / Follow-ups
 
-The build compiles successfully but **fails TypeScript type checking** on:
+### Latest verification snapshot
+| Check | Result | Notes |
+|------|--------|-------|
+| `npm run build` | ✅ Pass | Build + type-check succeeded; Next.js warns middleware convention is deprecated in favor of proxy |
+| `npm run lint` | 🟡 Warning-only | 0 errors, 1 warning (`react-hooks/incompatible-library` in `components/admin/BookForm.tsx`) |
 
-```
-components/admin/OrderTable.tsx:83:44
-Type error: 'asChild' does not exist on type 'IntrinsicAttributes & Props<unknown>'
-```
+### Functional or verification gaps
+| Item | Status | Priority |
+|------|--------|----------|
+| Resolve final lint warning (`react-hooks/incompatible-library` from `form.watch()` in `BookForm`) | Open (1 warning) | MEDIUM |
+| Full manual E2E pass (customer + admin) | Pending | HIGH |
+| Responsive QA (320px → 1440px) | Pending | MEDIUM |
+| Optional dev seed endpoint `app/api/seed/route.ts` | Missing | LOW |
+| Migrate `middleware.ts` convention to Next.js `proxy` convention | Pending | MEDIUM |
 
-**Root cause:** `DropdownMenuTrigger` in `OrderTable.tsx` was using the old `@base-ui/react` version which doesn't support `asChild`. The `dropdown-menu.tsx` component was just replaced with the proper `@radix-ui/react-dropdown-menu` version, but the build hasn't been re-run yet.
-
-**Also replaced (just now, un-built):**
-- `separator.tsx` → Radix UI ✅
-- `switch.tsx` → Radix UI ✅
-- `checkbox.tsx` → Radix UI ✅
+### Product/content gaps
+| Item | Status | Priority |
+|------|--------|----------|
+| Footer/header links to pages not implemented (`/about`, `/contact`, `/shipping`, `/returns`, `/faq`, `/privacy`, `/terms`, `/profile`, `/orders`) | Open | MEDIUM |
+| Checkout confirmation naming drift (`/order-success` vs docs `/checkout/confirmation`) | Open decision | MEDIUM |
+| Seed data volume is minimal compared to planning docs | Open | LOW |
 
 ---
 
-## ❌ MISSING — Items not yet built
+## 🧭 Documentation Drift Detected
 
-### Admin Panel (Phase 6) — Most critical gaps
-| Item | Priority |
-|------|----------|
-| `admin/categories/page.tsx` — Category CRUD page | HIGH |
-| `admin/customers/page.tsx` — Customer list page | HIGH |
-| `admin/orders/[id]/page.tsx` — Order details + status update | HIGH |
-| `admin/inventory/page.tsx` — Inline stock editor | MEDIUM |
-| `middleware.ts` — Protect `/admin/*` routes | HIGH |
-| `components/admin/BookTable.tsx` — with bulk select/delete | HIGH |
-| `components/admin/OrderDetails.tsx` — full order view | HIGH |
-| `components/admin/CategoryForm.tsx` — inline CRUD | HIGH |
-| `components/admin/RevenueChart.tsx` — Recharts bar chart | LOW |
-
-### Customer Side (Phase 5)
-| Item | Priority |
-|------|----------|
-| `app/not-found.tsx` — 404 page | LOW |
-| Checkout confirmation page needs verification (order-success vs confirmation) | MEDIUM |
-
-### Polish (Phase 8) — After build passes
-| Item | Priority |
-|------|----------|
-| Framer Motion page transitions | LOW |
-| React Error Boundary in root layout | MEDIUM |
-| SEO metadata on all pages | LOW |
-| Skeleton loaders on BookGrid & admin tables | MEDIUM |
-| Full manual E2E test (customer + admin flows) | HIGH |
-| Responsive testing 320px → 1440px | MEDIUM |
-| `npm run lint` — zero violations | MEDIUM |
+| Area | Docs Say | Current Repo |
+|------|----------|--------------|
+| Stack baseline | Next.js 14-era baseline | Next.js 16.2.4, React 19.2.4 (`package.json`) |
+| Admin route pattern | `app/(admin)/admin/...` | `app/admin/(dashboard)/...` |
+| Checkout success route | `/checkout/confirmation` | `/order-success` |
+| Prior status report | Several files marked missing | Those files now exist |
 
 ---
 
 ## 🎯 Recommended Next Actions (In Order)
 
-1. **[IMMEDIATE]** Re-run `npm run build` to verify the `DropdownMenu`/`Switch`/`Separator`/`Checkbox` Radix UI fixes clear the TypeScript error
-2. **[CRITICAL]** Build `middleware.ts` for admin route protection
-3. **[CRITICAL]** Build `admin/categories/page.tsx` + `CategoryForm` component
-4. **[CRITICAL]** Build `admin/customers/page.tsx`
-5. **[CRITICAL]** Build `admin/orders/[id]/page.tsx` + `OrderDetails` component
-6. **[CRITICAL]** Build `components/admin/BookTable.tsx` with bulk-select
-7. **[MEDIUM]** Build `admin/inventory/page.tsx`
-8. **[MEDIUM]** Add `RevenueChart` to admin dashboard
-9. **[LOW]** Create `app/not-found.tsx`
-10. **[FINAL]** Full E2E manual test pass → `npm run build` clean
+1. Resolve the final lint warning in `components/admin/BookForm.tsx` so lint is fully clean.
+2. Decide canonical order confirmation route (`/order-success` vs `/checkout/confirmation`) and align docs/code.
+3. Resolve or remove dead navigation links in header/footer.
+4. Execute full manual QA checklist (customer and admin flows + responsive pass).
+5. Optionally add `app/api/seed/route.ts` and migrate middleware file convention to `proxy`.
 
 ---
 
 ## 📈 Summary
 
-> **~78% built.** The data layer, stores, all customer-facing pages, and the core admin structure are done. The main gap is ~4 admin pages + 3 admin components (BookTable, OrderDetails, CategoryForm) + route protection middleware. The build is currently failing on one TypeScript error in `OrderTable.tsx` related to `asChild` prop — the fix is already applied and needs a re-run to confirm.
+> The project is now in a **nearly release-ready demo** state. Build is passing and lint has no errors; remaining work is one warning cleanup, QA/polish execution, and a few docs/UX consistency decisions.

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { orderService } from '@/services/orderService';
 import { Order, OrderStatus } from '@/types';
@@ -11,16 +11,8 @@ import { toast } from 'sonner';
 
 export default function AdminOrdersPage() {
   const router = useRouter();
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<Order[]>(() => orderService.getAllOrders());
   const [searchQuery, setSearchQuery] = useState('');
-
-  useEffect(() => {
-    loadOrders();
-  }, []);
-
-  const loadOrders = () => {
-    setOrders(orderService.getAllOrders());
-  };
 
   const filteredOrders = orders.filter(o => 
     o.orderNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -30,7 +22,7 @@ export default function AdminOrdersPage() {
 
   const handleUpdateStatus = (id: string, status: OrderStatus) => {
     orderService.updateOrderStatus(id, status);
-    loadOrders();
+    setOrders(orderService.getAllOrders());
     toast.success('Order status updated');
   };
 
